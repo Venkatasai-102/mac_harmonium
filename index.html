@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harmonium</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+      background: #1a1008;
+      color: #e8dcc8;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* --- BELLOWS SECTION --- */
+    .bellows-section {
+      width: 100%;
+      padding: 24px 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bellows-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #8a7a60;
+    }
+
+    .bellows-bar-track {
+      width: 320px;
+      height: 18px;
+      background: #2a1f10;
+      border-radius: 9px;
+      border: 1px solid #3d2b1a;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bellows-bar-fill {
+      height: 100%;
+      border-radius: 9px;
+      background: linear-gradient(90deg, #4a2800, #c47a20, #f0a830);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .bellows-label {
+      font-size: 0.75rem;
+      color: #8a7a60;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bellows-pump {
+      width: 240px;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bellows-pump svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* --- HARMONIUM BODY --- */
+    .harmonium {
+      margin-top: 8px;
+      background: linear-gradient(180deg, #3d2810, #2a1a08);
+      border: 2px solid #5a3d20;
+      border-radius: 12px 12px 8px 8px;
+      padding: 28px 32px 24px;
+      box-shadow:
+        0 4px 24px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+      position: relative;
+    }
+
+    .harmonium::before {
+      content: 'HARMONIUM';
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.55rem;
+      letter-spacing: 0.4em;
+      color: #8a7040;
+    }
+
+    .keyboard {
+      display: flex;
+      position: relative;
+      height: 160px;
+    }
+
+    .key {
+      position: relative;
+      cursor: pointer;
+      transition: background 0.06s, box-shadow 0.06s, transform 0.06s;
+    }
+
+    .key-white {
+      width: 52px;
+      height: 160px;
+      background: linear-gradient(180deg, #f5f0e6, #e8e0d0);
+      border: 1px solid #c8b898;
+      border-radius: 0 0 5px 5px;
+      margin-right: 2px;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 8px;
+    }
+
+    .key-white:last-child { margin-right: 0; }
+
+    .key-white:hover { background: linear-gradient(180deg, #fffdf5, #f0e8d8); }
+
+    .key-white.active {
+      background: linear-gradient(180deg, #e0d8c0, #d0c8b0);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
+      transform: translateY(2px);
+    }
+
+    .key-black {
+      width: 34px;
+      height: 100px;
+      background: linear-gradient(180deg, #2a2520, #1a1510);
+      border: 1px solid #3a3028;
+      border-radius: 0 0 4px 4px;
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 6px;
+    }
+
+    .key-black:hover { background: linear-gradient(180deg, #3a3530, #2a2520); }
+
+    .key-black.active {
+      background: linear-gradient(180deg, #4a4030, #3a3020);
+      box-shadow: inset 0 2px 3px rgba(0,0,0,0.3);
+      transform: translateY(2px);
+    }
+
+    .key-label {
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .key-white .key-label { color: #8a7a60; }
+    .key-black .key-label { color: #8a7a60; }
+
+    .key-note {
+      font-size: 0.55rem;
+      opacity: 0.35;
+      pointer-events: none;
+      margin-bottom: 2px;
+    }
+
+    .key-white .key-note { color: #6a5a40; }
+    .key-black .key-note { color: #7a6a50; }
+
+    /* --- INFO SECTION --- */
+    .info {
+      margin-top: 24px;
+      padding: 16px 28px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 520px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: #8a7a60;
+    }
+
+    .info-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .info-dot.green { background: #5a9a40; }
+    .info-dot.amber { background: #c47a20; }
+    .info-dot.red   { background: #c44030; }
+
+    .status-line {
+      margin-top: 16px;
+      font-size: 0.72rem;
+      color: #5a4a30;
+      text-align: center;
+    }
+
+    /* --- NO SOUND WARNING --- */
+    .no-sound-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,8,4,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(4px);
+    }
+
+    .no-sound-overlay.hidden { display: none; }
+
+    .no-sound-box {
+      background: #2a1f10;
+      border: 1px solid #5a3d20;
+      border-radius: 12px;
+      padding: 32px 40px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .no-sound-box h2 {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #e8dcc8;
+    }
+
+    .no-sound-box p {
+      font-size: 0.85rem;
+      color: #8a7a60;
+    }
+
+    .start-btn {
+      padding: 10px 32px;
+      background: linear-gradient(180deg, #c47a20, #8a5510);
+      border: 1px solid #d49030;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .start-btn:hover { background: linear-gradient(180deg, #d48a30, #9a6520); }
+  </style>
+</head>
+<body>
+
+  <!-- Audio context unlock overlay -->
+  <div class="no-sound-overlay" id="start-overlay">
+    <div class="no-sound-box">
+      <h2>MacBook Harmonium</h2>
+      <p>Open and close your laptop lid to control the bellows (volume).<br>
+         Press keyboard keys to play notes.</p>
+      <button class="start-btn" id="start-btn">Start Playing</button>
+    </div>
+  </div>
+
+  <!-- BELLOWS -->
+  <div class="bellows-section">
+    <span class="bellows-title">Bellows (Lid Angle)</span>
+    <div class="bellows-pump" id="bellows-pump">
+      <svg viewBox="0 0 240 90" xmlns="http://www.w3.org/2000/svg">
+        <!-- top board -->
+        <rect id="bw-top" x="20" y="2" width="200" height="8" rx="2"
+              fill="url(#wood)" stroke="#5a3d20" stroke-width="1"/>
+        <!-- bottom board -->
+        <rect id="bw-bottom" x="20" y="80" width="200" height="8" rx="2"
+              fill="url(#wood)" stroke="#5a3d20" stroke-width="1"/>
+        <!-- zigzag folds left -->
+        <polyline id="bw-left" fill="none" stroke="#7a5a30" stroke-width="2"
+                  stroke-linejoin="round" points=""/>
+        <!-- zigzag folds right -->
+        <polyline id="bw-right" fill="none" stroke="#7a5a30" stroke-width="2"
+                  stroke-linejoin="round" points=""/>
+        <!-- fold fill (leather) -->
+        <polygon id="bw-fill" fill="url(#leather)" stroke="none" points=""/>
+        <!-- handle on top -->
+        <rect x="100" y="0" width="40" height="5" rx="2"
+              fill="#8a6a40" stroke="#6a4a20" stroke-width="0.5"/>
+        <defs>
+          <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7a5a30"/>
+            <stop offset="100%" stop-color="#5a3d20"/>
+          </linearGradient>
+          <linearGradient id="leather" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4a3018"/>
+            <stop offset="50%" stop-color="#3a2010"/>
+            <stop offset="100%" stop-color="#4a3018"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="bellows-bar-track">
+      <div class="bellows-bar-fill" id="bellows-fill"></div>
+    </div>
+    <span class="bellows-label" id="bellows-label">Angle: -- | Volume: --</span>
+  </div>
+
+  <!-- HARMONIUM -->
+  <div class="harmonium">
+    <div class="keyboard" id="keyboard"></div>
+  </div>
+
+  <!-- INFO -->
+  <div class="info">
+    <div class="info-row">
+      <div class="info-dot green"></div>
+      <span>Press <b>A S D F G H J K L ;</b> for white keys (Sa Re Ga Ma Pa Dha Ni ...)</span>
+    </div>
+    <div class="info-row">
+      <div class="info-dot amber"></div>
+      <span>Press <b>W E T Y U O P</b> for black keys (sharps / komal notes)</span>
+    </div>
+    <div class="info-row">
+      <div class="info-dot red"></div>
+      <span>Open/close the <b>laptop lid</b> to pump the bellows and control volume</span>
+    </div>
+  </div>
+
+  <div class="status-line" id="status-line">Connecting to lid angle sensor...</div>
+
+<script>
+// --- NOTE DEFINITIONS ---
+const NOTES = [
+  { note: 'C4',  freq: 261.63, type: 'white', key: 'a', indian: 'Sa'  },
+  { note: 'C#4', freq: 277.18, type: 'black', key: 'w', indian: 're'  },
+  { note: 'D4',  freq: 293.66, type: 'white', key: 's', indian: 'Re'  },
+  { note: 'D#4', freq: 311.13, type: 'black', key: 'e', indian: 'ga'  },
+  { note: 'E4',  freq: 329.63, type: 'white', key: 'd', indian: 'Ga'  },
+  { note: 'F4',  freq: 349.23, type: 'white', key: 'f', indian: 'Ma'  },
+  { note: 'F#4', freq: 369.99, type: 'black', key: 't', indian: "Ma'" },
+  { note: 'G4',  freq: 392.00, type: 'white', key: 'g', indian: 'Pa'  },
+  { note: 'G#4', freq: 415.30, type: 'black', key: 'y', indian: 'dha' },
+  { note: 'A4',  freq: 440.00, type: 'white', key: 'h', indian: 'Dha' },
+  { note: 'A#4', freq: 466.16, type: 'black', key: 'u', indian: 'ni'  },
+  { note: 'B4',  freq: 493.88, type: 'white', key: 'j', indian: 'Ni'  },
+  { note: 'C5',  freq: 523.25, type: 'white', key: 'k', indian: "Sa'" },
+  { note: 'C#5', freq: 554.37, type: 'black', key: 'o', indian: "re'" },
+  { note: 'D5',  freq: 587.33, type: 'white', key: 'l', indian: "Re'" },
+  { note: 'D#5', freq: 622.25, type: 'black', key: 'p', indian: "ga'" },
+  { note: 'E5',  freq: 659.25, type: 'white', key: ';', indian: "Ga'" },
+];
+
+// --- AUDIO ENGINE ---
+let audioCtx = null;
+let masterGain = null;
+let bellowsVolume = 0;
+const activeVoices = {};
+
+function initAudio() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0;
+  masterGain.connect(audioCtx.destination);
+}
+
+function createVoice(freq) {
+  const now = audioCtx.currentTime;
+  const voice = { oscs: [], gains: [] };
+
+  const voiceGain = audioCtx.createGain();
+  voiceGain.gain.setValueAtTime(0, now);
+  voiceGain.gain.linearRampToValueAtTime(0.35, now + 0.04);
+  voiceGain.connect(masterGain);
+
+  const harmonics = [
+    { ratio: 1,   amp: 0.5,  wave: 'sawtooth' },
+    { ratio: 1.002, amp: 0.45, wave: 'sawtooth' },
+    { ratio: 2,   amp: 0.18, wave: 'triangle' },
+    { ratio: 3,   amp: 0.08, wave: 'triangle' },
+    { ratio: 4,   amp: 0.03, wave: 'sine' },
+  ];
+
+  harmonics.forEach(h => {
+    const osc = audioCtx.createOscillator();
+    osc.type = h.wave;
+    osc.frequency.value = freq * h.ratio;
+
+    const g = audioCtx.createGain();
+    g.gain.value = h.amp;
+    osc.connect(g);
+    g.connect(voiceGain);
+    osc.start(now);
+
+    voice.oscs.push(osc);
+    voice.gains.push(g);
+  });
+
+  voice.voiceGain = voiceGain;
+  return voice;
+}
+
+function stopVoice(voice) {
+  const now = audioCtx.currentTime;
+  voice.voiceGain.gain.cancelScheduledValues(now);
+  voice.voiceGain.gain.setValueAtTime(voice.voiceGain.gain.value, now);
+  voice.voiceGain.gain.linearRampToValueAtTime(0, now + 0.15);
+  voice.oscs.forEach(o => o.stop(now + 0.2));
+}
+
+// --- KEYBOARD UI ---
+const keyboardEl = document.getElementById('keyboard');
+const keyElements = {};
+
+let whiteIndex = 0;
+NOTES.forEach((n, i) => {
+  const el = document.createElement('div');
+  el.className = `key key-${n.type}`;
+  el.dataset.idx = i;
+
+  const noteLabel = document.createElement('div');
+  noteLabel.className = 'key-note';
+  noteLabel.textContent = n.indian;
+  el.appendChild(noteLabel);
+
+  const keyLabel = document.createElement('div');
+  keyLabel.className = 'key-label';
+  keyLabel.textContent = n.key.toUpperCase();
+  el.appendChild(keyLabel);
+
+  if (n.type === 'black') {
+    const whiteWidth = 54;
+    const leftPos = whiteIndex * whiteWidth - 17;
+    el.style.left = leftPos + 'px';
+  } else {
+    whiteIndex++;
+  }
+
+  keyboardEl.appendChild(el);
+  keyElements[n.key] = el;
+});
+
+// --- KEY MAP ---
+const keyToNote = {};
+NOTES.forEach((n, i) => { keyToNote[n.key] = n; });
+
+function noteOn(n) {
+  if (!audioCtx || activeVoices[n.key]) return;
+  activeVoices[n.key] = createVoice(n.freq);
+  if (keyElements[n.key]) keyElements[n.key].classList.add('active');
+}
+
+function noteOff(n) {
+  if (!activeVoices[n.key]) return;
+  stopVoice(activeVoices[n.key]);
+  delete activeVoices[n.key];
+  if (keyElements[n.key]) keyElements[n.key].classList.remove('active');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (keyToNote[k]) { e.preventDefault(); noteOn(keyToNote[k]); }
+});
+
+document.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (keyToNote[k]) noteOff(keyToNote[k]);
+});
+
+// Mouse / touch on keys
+keyboardEl.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.key');
+  if (!el) return;
+  const n = NOTES[parseInt(el.dataset.idx)];
+  if (n) noteOn(n);
+});
+
+document.addEventListener('pointerup', () => {
+  Object.keys(activeVoices).forEach(k => {
+    const n = keyToNote[k];
+    if (n) noteOff(n);
+  });
+});
+
+// --- BELLOWS (LID ANGLE) ---
+const bellowsFill = document.getElementById('bellows-fill');
+const bellowsLabel = document.getElementById('bellows-label');
+const statusLine = document.getElementById('status-line');
+
+const bwTop    = document.getElementById('bw-top');
+const bwBottom = document.getElementById('bw-bottom');
+const bwLeft   = document.getElementById('bw-left');
+const bwRight  = document.getElementById('bw-right');
+const bwFillPoly = document.getElementById('bw-fill');
+
+const FOLDS = 6;
+const BW_X_LEFT  = 20;
+const BW_X_RIGHT = 220;
+const BW_WIDTH   = 200;
+const BW_ZIGZAG  = 12;
+const BW_TOP_REST = 10;
+const BW_BOT_REST = 80;
+
+function drawBellows(expansion) {
+  const spread = 4 + expansion * 66;
+  const topY = 45 - spread / 2;
+  const botY = 45 + spread / 2;
+  const boardH = 8;
+
+  bwTop.setAttribute('y', topY);
+  bwBottom.setAttribute('y', botY);
+
+  const leftPts = [];
+  const rightPts = [];
+  const fillPts = [];
+
+  for (let i = 0; i <= FOLDS; i++) {
+    const t = i / FOLDS;
+    const y = topY + boardH + t * (botY - topY - boardH);
+    const zigL = (i % 2 === 0) ? BW_X_LEFT : BW_X_LEFT + BW_ZIGZAG;
+    const zigR = (i % 2 === 0) ? BW_X_RIGHT : BW_X_RIGHT - BW_ZIGZAG;
+    leftPts.push(`${zigL},${y}`);
+    rightPts.push(`${zigR},${y}`);
+  }
+
+  bwLeft.setAttribute('points', leftPts.join(' '));
+  bwRight.setAttribute('points', rightPts.join(' '));
+
+  const fillLeft = leftPts.map(p => p);
+  const fillRight = rightPts.slice().reverse().map(p => p);
+  bwFillPoly.setAttribute('points', [...fillLeft, ...fillRight].join(' '));
+}
+
+drawBellows(0);
+
+function updateBellows(angle, status) {
+  if (status !== 'ok') {
+    bellowsLabel.textContent = status === 'docked'
+      ? 'Docked \u2014 lid closed'
+      : 'Sensor: ' + status;
+    bellowsFill.style.width = '0%';
+    drawBellows(0);
+    bellowsVolume = 0;
+    if (masterGain) masterGain.gain.value = 0;
+    statusLine.textContent = status === 'docked'
+      ? 'Lid is closed \u2014 open it to pump the bellows!'
+      : 'Lid angle sensor: ' + status;
+    return;
+  }
+
+  const clamped = Math.max(0, Math.min(180, angle));
+  const vol = Math.min(1, Math.max(0, (clamped - 10) / 120));
+  bellowsVolume = vol;
+
+  if (masterGain) {
+    const now = audioCtx.currentTime;
+    masterGain.gain.linearRampToValueAtTime(vol, now + 0.08);
+  }
+
+  bellowsFill.style.width = (vol * 100) + '%';
+  drawBellows(vol);
+  bellowsLabel.textContent = `Angle: ${angle}\u00b0  |  Air: ${Math.round(vol * 100)}%`;
+  statusLine.textContent = `Live \u00b7 Lid ${angle}\u00b0 \u00b7 Bellows ${Math.round(vol * 100)}%`;
+}
+
+async function pollAngle() {
+  try {
+    const resp = await fetch('/api/angle');
+    const data = await resp.json();
+    updateBellows(data.angle, data.status);
+  } catch {
+    statusLine.textContent = 'Reconnecting to sensor...';
+  }
+}
+
+// --- START ---
+const startOverlay = document.getElementById('start-overlay');
+document.getElementById('start-btn').addEventListener('click', () => {
+  initAudio();
+  startOverlay.classList.add('hidden');
+  pollAngle();
+  setInterval(pollAngle, 400);
+});
+</script>
+</body>
+</html>
